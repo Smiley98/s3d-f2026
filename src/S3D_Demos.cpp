@@ -131,6 +131,7 @@ public:
 		S3D_ClearColor(renderer, BLACK);
 		//S3D_DrawTriangleWireframes(renderer, triangle_vertices[0], triangle_vertices[1], triangle_vertices[2], RED);
 
+		// Pattern is the same whether we're sampling a plane's indices or a sphere's indices!
 		//for (size_t i = 0; i < plane_indices.size(); i += 3)
 		//{
 		//	uint16_t index0 = plane_indices[i + 0];
@@ -144,7 +145,7 @@ public:
 		//	S3D_DrawTriangleWireframes(renderer, ndc0, ndc1, ndc2, RED);
 		//}
 
-		Matrix rotation = MatrixRotateZ(100.0f * DEG2RAD * GetTime()) * MatrixRotateY(10.0f * DEG2RAD * GetTime());
+		Matrix rotation = MatrixScale(0.25f, 0.25f, 0.25f) * MatrixRotateZ(100.0f * DEG2RAD * GetTime()) * MatrixRotateY(10.0f * DEG2RAD * GetTime());
 
 		for (size_t i = 0; i < sphere.indices.size(); i += 3)
 		{
