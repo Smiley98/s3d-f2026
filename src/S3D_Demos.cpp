@@ -190,6 +190,7 @@ public:
 
 		Matrix view = S3D_CameraViewMatrix(camera);
 		Matrix proj = S3D_CameraProjMatrix(camera);
+		float time = GetTime();
 
 		{
 			float sun_radius = 5.0f;
@@ -199,7 +200,23 @@ public:
 		}
 		
 		{
+			float mercury_radius = 0.5f;
+			float rotation_speed = 1.0f / 117.0f;
+			float orbit_speed = 1.0f / 0.5f;
+			Vector3 translation = Vector3UnitX * 10.0f;
+			Color color = RED;
 
+			Matrix scale = MatrixScale(mercury_radius, mercury_radius, mercury_radius);
+			Matrix self_rotation = MatrixRotateZ(rotation_speed * time);
+			Matrix orbit_radius = MatrixTranslate(translation.x, translation.y, translation.z);
+			Matrix orbit_rotation = MatrixRotateY(orbit_speed * time);
+			Matrix world = scale * self_rotation * orbit_radius * orbit_rotation;
+			Matrix mvp = world * view * proj;
+			S3D_DrawMeshWireframes(renderer, sphere, mvp, color);
 		}
+
+		// Optional challenges NOT required for Lab 4:
+		// 1. Automate planet drawing by looping through an array of planets and constructing their transformation matrices
+		// 2. Give each planet some moons!!!
 	}
 };
