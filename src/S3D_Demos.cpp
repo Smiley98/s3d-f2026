@@ -179,17 +179,27 @@ public:
 		S3D_LoadMeshSphere(&sphere);
 		S3D_LoadMeshObj(&head, "./assets/meshes/head.obj");
 
-		S3D_CameraLookAt(&camera, { 0.0f, 0.0f, 10.0f }, Vector3Zeros, Vector3UnitY);
+		S3D_CameraLookAt(&camera, { 75.0f, 60.0f, 45.0f }, Vector3Zeros, Vector3UnitY);
+		S3D_CameraPerspective(&camera, 90.0f, renderer->width / (float)renderer->height, 0.01f, 1000.0f);
 	}
 
 	void Update(S3D_Renderer* renderer) final
 	{
 		S3D_ClearColor(renderer, BLACK);
-		Matrix world = MatrixRotateY(10.0f * DEG2RAD * GetTime()) * MatrixTranslate(0.0f, 0.0f, 4.0f + sinf(GetTime()) * 4.0f);
+		S3D_CameraUpdate(&camera, 50.0f, 50.0f);
+
 		Matrix view = S3D_CameraViewMatrix(camera);
-		Matrix proj = MatrixPerspective(90.0f * DEG2RAD, renderer->width / (float)renderer->height, 0.01f, 100.0f);
-		//Matrix proj = MatrixOrtho(-10.0f, 10.0f, -10.0f, 10.0f, -10.0f, 10.0f);
-		Matrix mvp = world * view * proj;
-		S3D_DrawMeshWireframes(renderer, head, mvp, PURPLE);
+		Matrix proj = S3D_CameraProjMatrix(camera);
+
+		{
+			float sun_radius = 5.0f;
+			Matrix world = MatrixScale(sun_radius, sun_radius, sun_radius);
+			Matrix mvp = world * view * proj;
+			S3D_DrawMeshWireframes(renderer, head, mvp, ORANGE);
+		}
+		
+		{
+
+		}
 	}
 };
