@@ -102,8 +102,21 @@ void S3D_DrawMesh(S3D_Renderer* renderer, const S3D_Mesh& mesh, S3D_UniformData 
 				bool high = bc.x > 1.0f || bc.y > 1.0f || bc.z > 1.0f;
 				if (low || high) continue;
 
-				Color color = ColorFromNormalized({ bc.x, bc.y, bc.z, 1.0f });
-				S3D_SetPixelColor(renderer->color_buffer, x, y, color);
+				// Lab 5: Add depth test here!
+
+				Vector3 position = v0.position * bc.x + v1.position * bc.y + v2.position * bc.z;
+				Vector3 normal = v0.position * bc.x + v1.position * bc.y + v2.position * bc.z;
+				position = Vector3Clamp(position, Vector3Zeros, Vector3Ones);
+				normal = Vector3Clamp(normal, Vector3Zeros, Vector3Ones);
+
+				// Makes colors inaccurate but pretty:
+				//normal *= 0.5f;
+				//normal += Vector3Ones * 0.5f;
+
+				//Color color_barycentric = ColorFromNormalized({ bc.x, bc.y, bc.z, 1.0f });
+				//Color color_position = ColorFromNormalized({ position.x, position.y, position.z, 1.0f });
+				Color color_normal = ColorFromNormalized({ normal.x, normal.y, normal.z, 1.0f });
+				S3D_SetPixelColor(renderer->color_buffer, x, y, color_normal);
 			}
 		}
 	}
