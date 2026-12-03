@@ -7,6 +7,7 @@ enum DemoType
 	DEMO_03_SCREEN_SPACE,
 	DEMO_04_WIREFRAMES,
 	DEMO_05_MVP,
+	DEMO_06_RASTERIZATION,
 	DEMO_TYPE_COUNT
 };
 
@@ -76,9 +77,10 @@ void AppInit(App* app)
 		demos[DEMO_03_SCREEN_SPACE] = new Demo3;
 		demos[DEMO_04_WIREFRAMES] = new Demo4;
 		demos[DEMO_05_MVP] = new Demo5;
+		demos[DEMO_06_RASTERIZATION] = new Demo6;
 	}
 
-	app->demo_index = DEMO_05_MVP;
+	app->demo_index = DEMO_06_RASTERIZATION;
 	app->demos[app->demo_index]->Load(&app->renderer);
 	SetWindowTitle(GetDemoName(app->demo_index));
 }
@@ -143,7 +145,8 @@ const char* GetDemoNames()
 		"02: NDC Circle;"
 		"03: Screen-Space;"
 		"04: Wireframes;"
-		"05: MVP";
+		"05: MVP;"
+		"06: Rasterization";
 	
 	return demo_names;
 }
