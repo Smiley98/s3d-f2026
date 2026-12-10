@@ -261,6 +261,7 @@ public:
 		S3D_LoadMeshObj(&mesh, "./assets/meshes/head.obj");
 		image = LoadImage("./assets/textures/head.png");
 		assert(image.format == RL_PIXELFORMAT_UNCOMPRESSED_R8G8B8A8);
+		ImageFlipVertical(&image);
 
 		S3D_CameraLookAt(&camera, { 0.0f, 0.0f, 10.0f }, Vector3Zeros, Vector3UnitY);
 		S3D_CameraPerspective(&camera, 90.0f, renderer->width / (float)renderer->height, 0.01f, 1000.0f);
