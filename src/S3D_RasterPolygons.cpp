@@ -48,7 +48,7 @@ void S3D_DrawMesh(S3D_Renderer* renderer, const S3D_Mesh& mesh, S3D_UniformData 
 
 		S3D_Vertex& v = vertices[i];
 		v.position = position_local * uniform.world;
-		v.normal = normal_local * uniform.normal;
+		v.normal = Vector3Normalize(normal_local * uniform.normal);
 		v.tcoord = tcoord_local;
 
 		v.ndc = MatrixPerspectiveDivide(position_local, uniform.mvp);
@@ -78,9 +78,25 @@ void S3D_DrawMesh(S3D_Renderer* renderer, const S3D_Mesh& mesh, S3D_UniformData 
 		aabb.max = Vector2iMin(max, aabb.max);
 	}
 
-	// Next class: see if face-culling and degenerate triangle culling fix the "black square" artifacts.
+	// 3. Face culling
+	for (size_t i = 0; i < vertices.size(); i += 3)
+	{
+		const S3D_Vertex& a = vertices[i + 0];
+		const S3D_Vertex& b = vertices[i + 1];
+		const S3D_Vertex& c = vertices[i + 2];
+	
+		Vector2 ab = { b.screen.x - a.screen.x, b.screen.y - a.screen.y };
+		Vector2 ac = { c.screen.x - a.screen.x, c.screen.y - a.screen.y };
+		float area = Vector2CrossProduct(ab, ac);
+		if (area < 2.0f)
+		{
+			S3D_Rectangle& aabb = aabbs[i / 3];
+			aabb.min = { 1, 1 };
+			aabb.max = { 0, 0 };
+		}
+	}
 
-	// 3. RENDER!!!
+	// 4. RENDER!!!
 	for (size_t i = 0; i < vertices.size(); i += 3)
 	{
 		const S3D_Vertex& v0 = vertices[i + 0];
