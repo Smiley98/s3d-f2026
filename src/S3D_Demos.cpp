@@ -249,12 +249,23 @@ Vector3 ShadeTexture(S3D_Fragment fragment, const S3D_UniformData& uniform)
 Vector3 ShadeLighting(S3D_Fragment fragment, const S3D_UniformData& uniform)
 {
 	// ***YOU NEED WAY MORE THAN THIS TO RECEIVE MARKS FOR LIGHTING IN ASSIGNMENT 2***
-	Vector3 light_position = { 0.0f, 5.0f, 5.0f };
-	Vector3 L = Vector3Normalize(light_position - fragment.p);
+	Vector3 L = Vector3Normalize(uniform.light_position - fragment.p);
 	float dotNL = fmaxf(Vector3DotProduct(fragment.n, L), 0.0f);
 
-	Vector3 light_color = Vector3Ones;
-	Vector3 color = light_color * dotNL;
+	Vector3 color = uniform.light_color * dotNL;
+	return color;
+}
+
+Vector3 ShadeCustom(S3D_Fragment fragment, const S3D_UniformData& uniform)
+{
+	Vector3 L = Vector3Normalize(uniform.light_position - fragment.p);
+	float dotNL = fmaxf(Vector3DotProduct(fragment.n, L), 0.0f);
+
+	Vector3 light_color = uniform.light_color * dotNL;
+	Vector3 texture_color = S3D_SampleImage(uniform.image, fragment.t.x, fragment.t.y);
+
+	// Stay in drugs kids, don't do school (acid-trip shader)!
+	Vector3 color = light_color * texture_color + uniform.light_color * 0.25f;
 	return color;
 }
 
@@ -263,7 +274,6 @@ class Demo6 : public Demo
 public:
 	void Load(S3D_Renderer* renderer) final
 	{
-		//S3D_LoadMeshSphere(&mesh);
 		S3D_LoadMeshObj(&mesh, "./assets/meshes/head.obj");
 		image = LoadImage("./assets/textures/head.png");
 		assert(image.format == RL_PIXELFORMAT_UNCOMPRESSED_R8G8B8A8);
@@ -281,7 +291,7 @@ public:
 
 	void Update(S3D_Renderer* renderer) final
 	{
-		static size_t shader_index = 3;
+		static size_t shader_index = 4;
 		if (IsKeyPressed(KEY_TAB))
 			++shader_index %= shaders.size();
 		S3D_FragmentShader shader = shaders[shader_index];
@@ -290,6 +300,7 @@ public:
 		S3D_ClearDepth(renderer, 1.0f);
 		S3D_CameraUpdate(&camera, 50.0f, 50.0f);
 
+		float time = GetTime();
 		Matrix view = S3D_CameraViewMatrix(camera);
 		Matrix proj = S3D_CameraProjMatrix(camera);
 		Matrix world = MatrixIdentity();
@@ -300,6 +311,8 @@ public:
 		uniform.normal = MatrixTranspose(MatrixInvert(Matrix3x3(world)));
 		uniform.mvp = mvp;
 		uniform.image = image;
+		uniform.light_color = RainbowFade(time * 0.1f);//Vector3Ones;
+		uniform.light_position = Vector3{ 0.0f, 5.0f, 5.0f } * MatrixRotateZ(100.0f * DEG2RAD * time);
 		S3D_DrawMesh(renderer, mesh, uniform, shader);
 	}
 
@@ -307,13 +320,33 @@ private:
 	Image image;
 	S3D_Mesh mesh;
 	S3D_Camera camera;
-	std::array<S3D_FragmentShader, 6> shaders
+	std::array<S3D_FragmentShader, 7> shaders
 	{
 		ShadeBarycentric,
 		ShadePositions,
 		ShadeNormals,
 		ShadeTcoords,
 		ShadeTexture,
-		ShadeLighting
+		ShadeLighting,
+		ShadeCustom
 	};
+
+	Vector3 Palette(float t, Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+	{
+		//a + b * cosf(6.283185f * (c * t + d));
+		Vector3 n{};
+		n.x = cosf(6.283185f * (c.x * t + d.x));
+		n.y = cosf(6.283185f * (c.y * t + d.y));
+		n.z = cosf(6.283185f * (c.z * t + d.z));
+		return a + b * n;
+	}
+
+	Vector3 RainbowFade(float t)
+	{
+		Vector3 a = { 0.500, 0.500, 0.500 };
+		Vector3 b = { 0.500, 0.500, 0.500 };
+		Vector3 c = { 3.138, 3.138, 3.138 };
+		Vector3 d = { 1.000, 0.333, 0.667 };
+		return Palette(t, a, b, c, d);
+	}
 };

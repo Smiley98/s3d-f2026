@@ -66,6 +66,8 @@ struct S3D_UniformData
 	Matrix mvp;
 
 	Image image;
+	Vector3 light_position;
+	Vector3 light_color;
 };
 
 struct S3D_Vertex
