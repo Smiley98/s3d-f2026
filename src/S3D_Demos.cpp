@@ -60,7 +60,7 @@ public:
 	}
 };
 
-// Lab 3 (pre-Thursday the 19th at 8am)
+// Lab 3
 class Demo3 : public Demo
 {
 public:
@@ -74,7 +74,6 @@ public:
 		rec.max.x = renderer->width * 0.6f;
 		rec.max.y = renderer->height * 0.6f;
 
-		// Functions you need to implement and test:
 		S3D_DrawLineX(renderer, 100, 0, renderer->width - 1, RED);
 		S3D_DrawLineY(renderer, 100, 0, renderer->height - 1, GREEN);
 		S3D_DrawRectangle(renderer, rec, BLUE);
@@ -94,12 +93,7 @@ public:
 class Demo4 : public Demo
 {
 public:
-	std::vector<Vector3> triangle_vertices;
-	std::vector<Vector3> plane_vertices;
-	std::vector<uint16_t> plane_indices;
-
-	S3D_Mesh sphere;
-
+	
 	void Load(S3D_Renderer* renderer) final
 	{
 		triangle_vertices.resize(3);
@@ -124,27 +118,18 @@ public:
 		S3D_LoadMeshSphere(&sphere);
 	}
 
+	void Unload(S3D_Renderer* renderer) final
+	{
+		triangle_vertices.clear();
+		plane_vertices.clear();
+		S3D_LoadMeshSphere(&sphere);
+	}
+
 	void Update(S3D_Renderer* renderer) final
 	{
 		S3D_ClearColor(renderer, BLACK);
-		//S3D_DrawTriangleWireframes(renderer, triangle_vertices[0], triangle_vertices[1], triangle_vertices[2], RED);
-
-		// Pattern is the same whether we're sampling a plane's indices or a sphere's indices!
-		//for (size_t i = 0; i < plane_indices.size(); i += 3)
-		//{
-		//	uint16_t index0 = plane_indices[i + 0];
-		//	uint16_t index1 = plane_indices[i + 1];
-		//	uint16_t index2 = plane_indices[i + 2];
-		//
-		//	Vector3 ndc0 = plane_vertices[index0];
-		//	Vector3 ndc1 = plane_vertices[index1];
-		//	Vector3 ndc2 = plane_vertices[index2];
-		//
-		//	S3D_DrawTriangleWireframes(renderer, ndc0, ndc1, ndc2, RED);
-		//}
 
 		Matrix rotation = MatrixScale(0.25f, 0.25f, 0.25f) * MatrixRotateZ(100.0f * DEG2RAD * GetTime()) * MatrixRotateY(10.0f * DEG2RAD * GetTime());
-
 		for (size_t i = 0; i < sphere.indices.size(); i += 3)
 		{
 			uint16_t index0 = sphere.indices[i + 0];
@@ -162,16 +147,17 @@ public:
 			S3D_DrawTriangleWireframes(renderer, ndc0, ndc1, ndc2, RED);
 		}
 	}
+
+private:
+	std::vector<Vector3> triangle_vertices;
+	std::vector<Vector3> plane_vertices;
+	std::vector<uint16_t> plane_indices;
+	S3D_Mesh sphere;
 };
 
 class Demo5 : public Demo
 {
 public:
-
-	S3D_Mesh plane;
-	S3D_Mesh sphere;
-	S3D_Mesh head;
-	S3D_Camera camera;
 
 	void Load(S3D_Renderer* renderer) final
 	{
@@ -181,6 +167,13 @@ public:
 
 		S3D_CameraLookAt(&camera, { 75.0f, 60.0f, 45.0f }, Vector3Zeros, Vector3UnitY);
 		S3D_CameraPerspective(&camera, 90.0f, renderer->width / (float)renderer->height, 0.01f, 1000.0f);
+	}
+
+	void Unload(S3D_Renderer* renderer) final
+	{
+		S3D_UnloadMesh(&plane);
+		S3D_UnloadMesh(&sphere);
+		S3D_UnloadMesh(&head);
 	}
 
 	void Update(S3D_Renderer* renderer) final
@@ -214,20 +207,54 @@ public:
 			Matrix mvp = world * view * proj;
 			S3D_DrawMeshWireframes(renderer, sphere, mvp, color);
 		}
-
-		// Optional challenges NOT required for Lab 4:
-		// 1. Automate planet drawing by looping through an array of planets and constructing their transformation matrices
-		// 2. Give each planet some moons!!!
 	}
+
+private:
+	S3D_Mesh plane;
+	S3D_Mesh sphere;
+	S3D_Mesh head;
+	S3D_Camera camera;
 };
+
+Vector3 ShadeBarycentric(S3D_Fragment fragment, const S3D_UniformData& uniform)
+{
+	Vector3 color = fragment.bc;
+	return color;
+}
+
+Vector3 ShadePositions(S3D_Fragment fragment, const S3D_UniformData& uniform)
+{
+	Vector3 color = fragment.p;
+	return color;
+}
+
+Vector3 ShadeNormals(S3D_Fragment fragment, const S3D_UniformData& uniform)
+{
+	Vector3 color = fragment.n;
+	return color;
+}
+
+Vector3 ShadeTcoords(S3D_Fragment fragment, const S3D_UniformData& uniform)
+{
+	Vector3 color = { fragment.t.x, fragment.t.y, 0.0 };
+	return color;
+}
+
+Vector3 ShadeTexture(S3D_Fragment fragment, const S3D_UniformData& uniform)
+{
+	Vector3 color = Vector3Zeros;
+	return color;
+}
+
+Vector3 ShadeLighting(S3D_Fragment fragment, const S3D_UniformData& uniform)
+{
+	Vector3 color = Vector3Zeros;
+	return color;
+}
 
 class Demo6 : public Demo
 {
 public:
-
-	S3D_Mesh mesh;
-	S3D_Camera camera;
-
 	void Load(S3D_Renderer* renderer) final
 	{
 		S3D_LoadMeshSphere(&mesh);
@@ -236,26 +263,44 @@ public:
 		S3D_CameraPerspective(&camera, 90.0f, renderer->width / (float)renderer->height, 0.01f, 1000.0f);
 	}
 
+	void Unload(S3D_Renderer* renderer) final
+	{
+		S3D_UnloadMesh(&mesh);
+	}
+
 	void Update(S3D_Renderer* renderer) final
 	{
+		static size_t shader_index = 0;
+		if (IsKeyPressed(KEY_TAB))
+			++shader_index %= shaders.size();
+		S3D_FragmentShader shader = shaders[shader_index];
+
 		S3D_ClearColor(renderer, WHITE);
 		S3D_ClearDepth(renderer, 1.0f);
 		S3D_CameraUpdate(&camera, 50.0f, 50.0f);
 
 		Matrix view = S3D_CameraViewMatrix(camera);
 		Matrix proj = S3D_CameraProjMatrix(camera);
+		Matrix world = MatrixIdentity();
+		Matrix mvp = world * view * proj;
 
-		{
-			Matrix world = MatrixIdentity();
-			Matrix mvp = world * view * proj;
-
-			S3D_UniformData uniform{};
-			uniform.world = world;
-			uniform.normal = MatrixTranspose(MatrixInvert(Matrix3x3(world))); // <-- explained later
-			uniform.mvp = mvp;
-			//S3D_DrawMeshWireframes(renderer, sphere, mvp, RED);
-			S3D_DrawMesh(renderer, mesh, uniform, nullptr);
-		}
-
+		S3D_UniformData uniform{};
+		uniform.world = world;
+		uniform.normal = MatrixTranspose(MatrixInvert(Matrix3x3(world))); // <-- explained later
+		uniform.mvp = mvp;
+		S3D_DrawMesh(renderer, mesh, uniform, shader);
 	}
+
+private:
+	S3D_Mesh mesh;
+	S3D_Camera camera;
+	std::array<S3D_FragmentShader, 6> shaders
+	{
+		ShadeBarycentric,
+		ShadePositions,
+		ShadeNormals,
+		ShadeTcoords,
+		ShadeTexture,
+		ShadeLighting
+	};
 };

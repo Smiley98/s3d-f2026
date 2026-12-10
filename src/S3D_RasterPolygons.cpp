@@ -118,7 +118,6 @@ void S3D_DrawMesh(S3D_Renderer* renderer, const S3D_Mesh& mesh, S3D_UniformData 
 				bool high = bc.x > 1.0f || bc.y > 1.0f || bc.z > 1.0f;
 				if (low || high) continue;
 
-				// Lab 5: Add depth test here!
 				float depth = v0.ndc.z * bc.x + v1.ndc.z * bc.y + v2.ndc.z * bc.z;
 				if (depth < S3D_GetPixelDepth(renderer->depth_buffer, x, y))
 					S3D_SetPixelDepth(renderer->depth_buffer, x, y, depth);
@@ -126,6 +125,7 @@ void S3D_DrawMesh(S3D_Renderer* renderer, const S3D_Mesh& mesh, S3D_UniformData 
 
 				Vector3 position = v0.position * bc.x + v1.position * bc.y + v2.position * bc.z;
 				Vector3 normal = v0.position * bc.x + v1.position * bc.y + v2.position * bc.z;
+				Vector2 tcoord = v0.tcoord * bc.x + v1.tcoord * bc.y + v2.tcoord * bc.z;
 				position = Vector3Clamp(position, Vector3Zeros, Vector3Ones);
 				normal = Vector3Clamp(normal, Vector3Zeros, Vector3Ones);
 
@@ -136,7 +136,17 @@ void S3D_DrawMesh(S3D_Renderer* renderer, const S3D_Mesh& mesh, S3D_UniformData 
 				//Color color_barycentric = ColorFromNormalized({ bc.x, bc.y, bc.z, 1.0f });
 				//Color color_position = ColorFromNormalized({ position.x, position.y, position.z, 1.0f });
 				Color color_normal = ColorFromNormalized({ normal.x, normal.y, normal.z, 1.0f });
-				S3D_SetPixelColor(renderer->color_buffer, x, y, color_normal);
+
+				S3D_Fragment fragment{};
+				fragment.bc = bc;
+				fragment.p = position;
+				fragment.n = normal;
+				fragment.t = tcoord;
+				fragment.depth = depth;
+
+				Vector3 color = shader(fragment, uniform);
+				color = Vector3Clamp(color, Vector3Zeros, Vector3Ones);
+				S3D_SetPixelColor(renderer->color_buffer, x, y, ColorFromNormalized({ color.x, color.y, color.z, 1.0f }));
 			}
 		}
 	}
