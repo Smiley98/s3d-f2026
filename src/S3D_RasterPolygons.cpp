@@ -49,7 +49,9 @@ void S3D_DrawMesh(S3D_Renderer* renderer, const S3D_Mesh& mesh, S3D_UniformData 
 		S3D_Vertex& v = vertices[i];
 		v.position = position_local * uniform.world;
 		v.normal = Vector3Normalize(normal_local * uniform.normal);
-		v.tcoord = tcoord_local;
+		//v.tcoord = tcoord_local;
+		v.tcoord.x = tcoord_local.x;
+		v.tcoord.y = 1.0f - tcoord_local.y;
 
 		v.ndc = MatrixPerspectiveDivide(position_local, uniform.mvp);
 		v.screen = S3D_NDCToScreen(renderer, v.ndc);
