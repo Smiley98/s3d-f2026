@@ -88,7 +88,7 @@ void S3D_DrawMesh(S3D_Renderer* renderer, const S3D_Mesh& mesh, S3D_UniformData 
 		Vector2 ab = { b.screen.x - a.screen.x, b.screen.y - a.screen.y };
 		Vector2 ac = { c.screen.x - a.screen.x, c.screen.y - a.screen.y };
 		float area = Vector2CrossProduct(ab, ac);
-		if (area < 2.0f)
+		if (area < 1.0f)
 		{
 			S3D_Rectangle& aabb = aabbs[i / 3];
 			aabb.min = { 1, 1 };

@@ -257,7 +257,9 @@ class Demo6 : public Demo
 public:
 	void Load(S3D_Renderer* renderer) final
 	{
-		S3D_LoadMeshSphere(&mesh);
+		//S3D_LoadMeshSphere(&mesh);
+		S3D_LoadMeshObj(&mesh, "./assets/meshes/head.obj");
+		image = LoadImage("./assets/textures/head.png");
 
 		S3D_CameraLookAt(&camera, { 0.0f, 0.0f, 10.0f }, Vector3Zeros, Vector3UnitY);
 		S3D_CameraPerspective(&camera, 90.0f, renderer->width / (float)renderer->height, 0.01f, 1000.0f);
@@ -265,12 +267,13 @@ public:
 
 	void Unload(S3D_Renderer* renderer) final
 	{
+		UnloadImage(image);
 		S3D_UnloadMesh(&mesh);
 	}
 
 	void Update(S3D_Renderer* renderer) final
 	{
-		static size_t shader_index = 0;
+		static size_t shader_index = 3;
 		if (IsKeyPressed(KEY_TAB))
 			++shader_index %= shaders.size();
 		S3D_FragmentShader shader = shaders[shader_index];
@@ -292,6 +295,7 @@ public:
 	}
 
 private:
+	Image image;
 	S3D_Mesh mesh;
 	S3D_Camera camera;
 	std::array<S3D_FragmentShader, 6> shaders
