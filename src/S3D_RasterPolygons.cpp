@@ -119,6 +119,10 @@ void S3D_DrawMesh(S3D_Renderer* renderer, const S3D_Mesh& mesh, S3D_UniformData 
 				if (low || high) continue;
 
 				// Lab 5: Add depth test here!
+				float depth = v0.ndc.z * bc.x + v1.ndc.z * bc.y + v2.ndc.z * bc.z;
+				if (depth < S3D_GetPixelDepth(renderer->depth_buffer, x, y))
+					S3D_SetPixelDepth(renderer->depth_buffer, x, y, depth);
+				else continue;
 
 				Vector3 position = v0.position * bc.x + v1.position * bc.y + v2.position * bc.z;
 				Vector3 normal = v0.position * bc.x + v1.position * bc.y + v2.position * bc.z;
