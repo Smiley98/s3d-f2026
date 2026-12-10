@@ -248,7 +248,13 @@ Vector3 ShadeTexture(S3D_Fragment fragment, const S3D_UniformData& uniform)
 
 Vector3 ShadeLighting(S3D_Fragment fragment, const S3D_UniformData& uniform)
 {
-	Vector3 color = Vector3Zeros;
+	// ***YOU NEED WAY MORE THAN THIS TO RECEIVE MARKS FOR LIGHTING IN ASSIGNMENT 2***
+	Vector3 light_position = { 0.0f, 5.0f, 5.0f };
+	Vector3 L = Vector3Normalize(light_position - fragment.p);
+	float dotNL = fmaxf(Vector3DotProduct(fragment.n, L), 0.0f);
+
+	Vector3 light_color = Vector3Ones;
+	Vector3 color = light_color * dotNL;
 	return color;
 }
 
