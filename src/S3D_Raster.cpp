@@ -47,10 +47,12 @@ inline void S3D_ClearDepth(S3D_Renderer* renderer, float depth)
 	}
 }
 
-inline Color S3D_SampleImage(Image image, float u, float v)
+// Modify this or create a new function if you'd like to keep alpha
+// Modify this or create a new function if you'd like to keep alpha
+inline Vector3 S3D_SampleImage(Image image, float u, float v)
 {
 	int x = (image.width - 1) * u;
 	int y = (image.height - 1) * v;
-	Color color = S3D_GetPixelColor(image, x, y);
-	return color;
+	Vector4 color = ColorNormalize(S3D_GetPixelColor(image, x, y));
+	return { color.x, color.y, color.z };
 }

@@ -242,7 +242,7 @@ Vector3 ShadeTcoords(S3D_Fragment fragment, const S3D_UniformData& uniform)
 
 Vector3 ShadeTexture(S3D_Fragment fragment, const S3D_UniformData& uniform)
 {
-	Vector3 color = Vector3Zeros;
+	Vector3 color = S3D_SampleImage(uniform.image, fragment.t.x, fragment.t.y);
 	return color;
 }
 
@@ -260,6 +260,7 @@ public:
 		//S3D_LoadMeshSphere(&mesh);
 		S3D_LoadMeshObj(&mesh, "./assets/meshes/head.obj");
 		image = LoadImage("./assets/textures/head.png");
+		assert(image.format == RL_PIXELFORMAT_UNCOMPRESSED_R8G8B8A8);
 
 		S3D_CameraLookAt(&camera, { 0.0f, 0.0f, 10.0f }, Vector3Zeros, Vector3UnitY);
 		S3D_CameraPerspective(&camera, 90.0f, renderer->width / (float)renderer->height, 0.01f, 1000.0f);
@@ -289,8 +290,9 @@ public:
 
 		S3D_UniformData uniform{};
 		uniform.world = world;
-		uniform.normal = MatrixTranspose(MatrixInvert(Matrix3x3(world))); // <-- explained later
+		uniform.normal = MatrixTranspose(MatrixInvert(Matrix3x3(world)));
 		uniform.mvp = mvp;
+		uniform.image = image;
 		S3D_DrawMesh(renderer, mesh, uniform, shader);
 	}
 
